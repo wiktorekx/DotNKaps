@@ -1,0 +1,11 @@
+[Unit]
+Description=MainApp
+After=hotspot.target
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/app
+ExecStart=python main.py
+
+[Install]
+WantedBy=multi-user.target

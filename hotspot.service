@@ -1,0 +1,10 @@
+[Unit]
+Description=Hotspot
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/bin/sh -c "nmcli radio wifi on;nmcli d wifi hotspot `cat /etc/hotspot`"
+
+[Install]
+WantedBy=multi-user.target

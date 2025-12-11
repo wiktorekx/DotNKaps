@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <label for="heater">Heater</label>
+    <input id="heater" type="checkbox"/><br/>
+    <label for="fan-motor-speed">Fan motor speed</label>
+    <label id="fan-motor-speed-value">(0)</label>
+    <input id="fan-motor-speed" type="range" min="0" max="100"/><br/>
+    <label for="servo-angle">Servo angle</label>
+    <label id="servo-angle-value">(0)</label>
+    <input id="servo-angle" type="range" min="0" max="180"/><br/>
+    <script>
+        var heaterCheckBox = document.getElementById('heater')
+        var fanMotorSpeedSlider = document.getElementById('fan-motor-speed')
+        var fanMotorSpeedValue = document.getElementById('fan-motor-speed-value')
+        var servoAngleSlider = document.getElementById('servo-angle')
+        var servoAngleValue = document.getElementById('servo-angle-value')
+
+        window.onload = () => {
+            getValue('heater', (value) => heaterCheckBox.checked = value)
+            getValue('fan_motor_speed', (value) => {
+                fanMotorSpeedSlider.value = value
+                fanMotorSpeedValue.innerText = `(${value})`
+            })
+            getValue('servo_angle', (value) => {
+                servoAngleSlider.value = value
+                servoAngleValue.innerText = `(${value})`
+            })
+            heaterCheckBox.addEventListener('change', () => {
+                setValue('heater', heaterCheckBox.checked)
+            })
+            fanMotorSpeedSlider.addEventListener('input', () => {
+                setValue('fan_motor_speed', parseInt(fanMotorSpeedSlider.value), () => {
+                    fanMotorSpeedValue.innerText = `(${fanMotorSpeedSlider.value})`
+                })
+            })
+            servoAngleSlider.addEventListener('input', () => {
+                setValue('servo_angle', parseInt(servoAngleSlider.value), () => {
+                    servoAngleValue.innerText = `(${servoAngleSlider.value})`
+                })
+            })
+        }
+
+        function getValue(action, onChange) {
+            fetch('/', {
+                method: 'POST',
+                body: JSON.stringify({ 'action': action })
+            }).then(async (response) => {
+                onChange((await response.json())['value'])
+            })
+        }
+
+        function setValue(action, value, onUpdate) {
+            fetch('/', {
+                method: 'POST',
+                body: JSON.stringify({ 'action': action, 'value': value })
+            }).then(() => onUpdate())
+        }
+
+    </script>
+</body>
+</html>
